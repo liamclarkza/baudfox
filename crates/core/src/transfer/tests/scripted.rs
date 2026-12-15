@@ -420,8 +420,9 @@ fn a_receiver_that_goes_on_asking_gets_the_first_block_again() {
     let receiver = channel.clone();
     let asking = thread::spawn(move || {
         loop {
-            receiver.feed(&[C]);
+            // Counted first, as the answer can come before this goes on.
             requests.fetch_add(1, Ordering::Relaxed);
+            receiver.feed(&[C]);
             // Every three seconds, in the time of the test.
             if stopped.recv_timeout(Duration::from_millis(300)) != Err(std::sync::mpsc::RecvTimeoutError::Timeout) {
                 return;

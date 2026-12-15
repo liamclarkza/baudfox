@@ -19,7 +19,6 @@ struct State {
     events: Option<EventSink>,
     written: Vec<u8>,
     modem: ModemStatus,
-    answer: Option<Answer>,
     failures: VecDeque<TransportError>,
     rejected_settings: Option<TransportError>,
     absent: bool,
@@ -30,6 +29,8 @@ struct State {
 #[derive(Default)]
 pub struct FakeDevice {
     state: Mutex<State>,
+    /// Apart from the rest, as an answer may go to another device that sends to this one at the same moment.
+    answer: Mutex<Option<Answer>>,
     released: Condvar,
     opened: AtomicUsize,
 }
@@ -54,7 +55,7 @@ impl FakeDevice {
 
     /// Gives what the device sends back for each write.
     pub fn answer(&self, answer: impl FnMut(&[u8]) -> Vec<u8> + Send + 'static) {
-        self.lock().answer = Some(Box::new(answer));
+        *self.answer.lock().unwrap_or_else(PoisonError::into_inner) = Some(Box::new(answer));
     }
 
     pub fn set_modem(&self, change: impl FnOnce(&mut ModemStatus)) {
@@ -123,12 +124,16 @@ impl Transport for FakeTransport {
 
     fn write_blocking(&self, bytes: &[u8], _: bool) -> Result<(), TransportError> {
         let answer = {
-            let mut state = self.device.lock();
-            if state.events.is_none() {
-                return Err(TransportError::Other("The port is closed.".into()));
+            // Held for the whole of it, so that writes are answered in their order.
+            let mut answer = self.device.answer.lock().unwrap_or_else(PoisonError::into_inner);
+            {
+                let mut state = self.device.lock();
+                if state.events.is_none() {
+                    return Err(TransportError::Other("The port is closed.".into()));
+                }
+                state.written.extend_from_slice(bytes);
             }
-            state.written.extend_from_slice(bytes);
-            state.answer.as_mut().map(|answer| answer(bytes)).unwrap_or_default()
+            answer.as_mut().map(|answer| answer(bytes)).unwrap_or_default()
         };
         if !answer.is_empty() {
             self.device.send(&answer);
