@@ -1,0 +1,70 @@
+[package]
+name = "baudfox"
+description = "A serial terminal for embedded engineers"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+# The program is a thin `main` over this library, so that the tests and the screenshot tool reach every screen.
+[lib]
+name = "baudfox_app"
+path = "src/lib.rs"
+
+[[bin]]
+name = "baudfox"
+path = "src/main.rs"
+
+[[example]]
+name = "screens"
+required-features = ["demo"]
+
+[[test]]
+name = "sessions"
+required-features = ["demo"]
+
+[[test]]
+name = "ui"
+required-features = ["demo"]
+
+# AppKit wants the main thread, which the test harness keeps to itself.
+[[test]]
+name = "macos"
+harness = false
+
+[features]
+# The made-up devices that the screenshot tool and the tests show.
+demo = ["baudfox-session/fake", "dep:tempfile"]
+# Lets a running app be driven and photographed from outside (see gpui_kit::driver). Debug builds only.
+driver = ["gpui-kit/driver"]
+
+[dependencies]
+baudfox-core.workspace = true
+baudfox-session.workspace = true
+baudfox-terminal.workspace = true
+directories.workspace = true
+futures.workspace = true
+gpui-kit.workspace = true
+log = { workspace = true, features = ["std"] }
+tempfile = { workspace = true, optional = true }
+uuid.workspace = true
+
+[build-dependencies]
+embed-resource = "3"
+
+[target.'cfg(target_os = "macos")'.dependencies]
+objc2 = "0.6"
+
+[target.'cfg(windows)'.dependencies]
+windows-sys = { workspace = true, features = ["Win32_System_Power"] }
+
+[dev-dependencies]
+tempfile.workspace = true
+baudfox = { path = ".", features = ["demo"] }
+gpui-kit = { workspace = true, features = ["test-support"] }
+image = { version = "0.25", default-features = false, features = ["png"] }
+
+[target.'cfg(unix)'.dev-dependencies]
+libc.workspace = true

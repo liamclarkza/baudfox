@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=Baudfox
+GenericName=Serial Terminal
+Comment=Talk to boards over serial ports and Bluetooth LE
+Exec=baudfox
+Icon=dev.baudfox.Baudfox
+Categories=Development;TerminalEmulator;
+Keywords=serial;uart;rs232;tty;console;bluetooth;
+StartupWMClass=dev.baudfox.Baudfox
+Terminal=false

@@ -1,0 +1,56 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  check:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-15, windows-2025, ubuntu-24.04]
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        # Git Bash on Windows, so that the scripts are the same everywhere.
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Linux packages
+        if: runner.os == 'Linux'
+        run: ./scripts/install-linux-deps.sh lrzsz
+      - name: Install lrzsz
+        if: runner.os == 'macOS'
+        run: brew install lrzsz
+      - name: Install Rust
+        run: rustup toolchain install stable --profile minimal -c clippy -c rustfmt && rustup default stable
+      - uses: Swatinem/rust-cache@v2
+      - run: cargo fmt --all --check
+        if: runner.os == 'Linux'
+      - run: cargo clippy --workspace --all-targets --locked -- -D warnings
+      - run: cargo test --workspace --locked
+      - name: Test the Bluetooth library
+        run: cargo test --lib --manifest-path third_party/btleplug/Cargo.toml --target-dir target/btleplug
+      - run: ./scripts/package.sh
+      - name: List ports
+        run: cargo run --release --locked -p baudfox-cli -- list
+      - uses: actions/upload-artifact@v4
+        with:
+          name: baudfox-${{ runner.os }}
+          if-no-files-found: error
+          path: |
+            dist/*.zip
+            dist/*.tar.gz

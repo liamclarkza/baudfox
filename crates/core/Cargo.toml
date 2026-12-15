@@ -1,0 +1,42 @@
+[package]
+name = "baudfox-core"
+description = "Serial ports, Bluetooth LE UARTs, file transfers, logging and settings for Baudfox, without any UI"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[dependencies]
+btleplug.workspace = true
+directories.workspace = true
+futures.workspace = true
+icu_normalizer.workspace = true
+jiff.workspace = true
+log.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+serial2.workspace = true
+thiserror.workspace = true
+tokio.workspace = true
+uuid.workspace = true
+
+[target.'cfg(any(target_os = "macos", windows))'.dependencies]
+serialport.workspace = true
+
+[target.'cfg(unix)'.dependencies]
+libc.workspace = true
+serial2 = { workspace = true, features = ["unix"] }
+
+[target.'cfg(target_os = "macos")'.dependencies]
+core-foundation.workspace = true
+io-kit-sys.workspace = true
+
+[target.'cfg(windows)'.dependencies]
+serial2 = { workspace = true, features = ["windows"] }
+windows-registry.workspace = true
+windows-sys = { workspace = true, features = ["Win32_Devices_Communication", "Win32_Foundation"] }
+
+[dev-dependencies]
+tempfile.workspace = true

@@ -1,0 +1,54 @@
+[workspace]
+resolver = "3"
+members = ["crates/core", "crates/terminal", "crates/session", "crates/app", "crates/cli"]
+exclude = ["third_party/btleplug"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.100"
+license = "MIT"
+repository = "https://github.com/liamclarkza/baudfox"
+publish = false
+
+[workspace.dependencies]
+baudfox-core = { path = "crates/core" }
+baudfox-session = { path = "crates/session" }
+baudfox-terminal = { path = "crates/terminal" }
+gpui-kit = "1.0.0"
+
+alacritty_terminal = "0.26"
+btleplug = "=0.13.6"
+core-foundation = "0.10"
+directories = "6"
+futures = "0.3"
+icu_normalizer = { version = "2", default-features = false, features = ["compiled_data"] }
+io-kit-sys = "0.4"
+jiff = "0.2"
+libc = "0.2"
+log = "0.4"
+regex = "1"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+serial2 = "0.2"
+serialport = { version = "4.10", features = ["usbportinfo-interface", "usbportinfo-location"] }
+tempfile = "3"
+thiserror = "2"
+tokio = { version = "1", features = ["rt-multi-thread", "sync", "time"] }
+unicode-width = "0.2"
+uuid = { version = "1", features = ["v4", "serde"] }
+windows-registry = "0.6"
+windows-sys = "0.61"
+
+# A copy with fixes that a byte stream depends on. third_party/README.md says which.
+[patch.crates-io]
+btleplug = { path = "third_party/btleplug" }
+
+[profile.release]
+lto = "thin"
+strip = "symbols"
+
+# Dependencies are slow to draw with when unoptimised, and rarely debugged.
+[profile.dev.package."*"]
+opt-level = 2
+debug = false

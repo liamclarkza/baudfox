@@ -1,0 +1,33 @@
+[package]
+name = "baudfox-session"
+description = "Baudfox's sessions: a device, its terminal, its log and its file transfers, without any UI"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[features]
+# Made-up devices, for tests and pictures.
+fake = []
+
+[[test]]
+name = "session"
+required-features = ["fake"]
+
+[[test]]
+name = "trouble"
+required-features = ["fake"]
+
+[dependencies]
+baudfox-core.workspace = true
+baudfox-terminal.workspace = true
+log.workspace = true
+
+[dev-dependencies]
+baudfox-session = { path = ".", features = ["fake"] }
+tempfile.workspace = true
+
+[target.'cfg(unix)'.dev-dependencies]
+libc.workspace = true

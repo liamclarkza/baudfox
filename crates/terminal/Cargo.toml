@@ -1,0 +1,15 @@
+[package]
+name = "baudfox-terminal"
+description = "Terminal emulation, scrollback, selection and search for Baudfox, without any UI"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[dependencies]
+alacritty_terminal.workspace = true
+baudfox-core.workspace = true
+regex.workspace = true
+unicode-width.workspace = true
