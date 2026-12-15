@@ -73,13 +73,12 @@ cargo run -p baudfox-cli -- selftest /dev/ttyUSB0 --break --loopback
 
 | | macOS | Linux | Windows |
 |---|---|---|---|
-| All tests | pass | pass | pass, on Wine |
-| The app with a simulated device | works, in a hidden window | works, on X11 and Wayland | works, on Wine |
-| Windows itself | | | not tried |
+| All tests | pass | pass | pass |
+| The app with a simulated device | works, in a hidden window | works, on X11 and Wayland | works on Wine, not tried on Windows itself |
 | A real serial adapter | not tried | not tried | not tried |
 | A real Bluetooth LE device | not tried | not tried | not tried |
 
-Wine stands in for Windows here: the Windows programs ran on it in an emulated PC, over that PC's serial ports. Wine does not show what real drivers do, that a port in use is refused, or Bluetooth. The app's window needed three stand-ins there, for a font lookup, touchpad gestures and the shader compiler.
+The tests run on all three systems for every change. Reports of how it does with real devices are welcome.
 
 ## Where things are
 

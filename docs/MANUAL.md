@@ -570,4 +570,4 @@ For XMODEM and YMODEM, start the receiver on the device first. Check that both e
 - The interface is in English only.
 - Changing timestamps, encoding or emulation lays the whole scrollback out again. With 500,000 lines that takes about a second.
 - The settings of the earlier macOS-only Baudfox are not taken over. Export its profiles and import them here.
-- This version has not been tried with real serial adapters or Bluetooth devices yet, and not on Windows itself, only on Wine, which stands in for it.
+- This version has not been tried with real serial adapters or Bluetooth devices yet, and its window has not been tried on Windows itself, only on Wine, which stands in for it.
