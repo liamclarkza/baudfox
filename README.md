@@ -77,7 +77,7 @@ cargo run -p baudfox-cli -- selftest /dev/ttyUSB0 --break --loopback
 | The app with a simulated device | works, in a hidden window | works, on X11 and Wayland | works, on Wine |
 | The app with a COM port of Windows itself | | | opens, closes and opens again; nothing was at the other end |
 | A real serial adapter | not tried | not tried | not tried |
-| A real Bluetooth LE device | not tried | not tried | not tried |
+| A real Bluetooth LE device | connects, and again after a loss; no data exchanged yet | not tried | not tried |
 
 The tests run on all three systems for every change. Reports of how it does with real devices are welcome.
 

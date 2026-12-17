@@ -148,6 +148,14 @@ pub static SCREENS: &[Screen] = &[
         });
         demo.device(ADAPTER).send(b"\r\nback to what the device says\r\n");
     }),
+    // More of them than fit, so that their block begins above what is in view.
+    connected!("notices-scrolled", WINDOW_SIZE, |demo, main, window, cx| {
+        session(demo, cx, |session| {
+            for number in 1..=60 {
+                session.notice(&format!("Message {number} of 60, all in one block"));
+            }
+        });
+    }),
     connected!("hex-and-send-bar", WINDOW_SIZE, |demo, main, window, cx| {
         demo.workspace.update(cx, |workspace, cx| {
             workspace.change_panes(|panes| *panes = Panes { hex: true, send_bar: true }, cx);

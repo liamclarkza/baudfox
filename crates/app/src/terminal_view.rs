@@ -511,6 +511,8 @@ impl Render for TerminalView {
             .track_focus(&self.focus)
             .size_full()
             .p(INSET)
+            // A message's block that begins above the view or ends below it is drawn whole.
+            .overflow_hidden()
             .cursor(cursor)
             .on_key_down(cx.listener(Self::key_down))
             .on_action(cx.listener(Self::copy))

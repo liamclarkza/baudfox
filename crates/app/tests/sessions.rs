@@ -676,3 +676,28 @@ fn a_real_terminal_device_is_talked_to(cx: &mut TestAppContext) {
     app.until_shown("hi there");
     app.change(Session::disconnect);
 }
+
+#[gpui_kit::test]
+fn a_block_of_messages_stays_in_the_terminal_when_it_is_scrolled(cx: &mut TestAppContext) {
+    let mut app = App::connected(cx);
+    app.change(|session| (1..=100).for_each(|number| session.notice(&format!("message {number}"))));
+    // At its end the block begins far above what is in view, at its start it ends far below, and in between it does both.
+    for line in [100, 0, 30] {
+        app.change(|session| session.terminal_mut().scroll_to_line(line));
+        let window = app.window;
+        app.cx
+            .update_window(window, |_, window, _| {
+                let scale = window.scale_factor();
+                let area = window.find("terminal-area").bounds().scale(scale);
+                let taller = |quad: &gpui_kit::Quad| quad.bounds.size.height > area.size.height;
+                let blocks: Vec<_> = window.painted_quads().into_iter().filter(taller).collect();
+                let blocks: Vec<_> = blocks.iter().filter(|quad| quad.bounds.left() > area.left()).collect();
+                assert!(!blocks.is_empty(), "no block at line {line}");
+                for block in blocks {
+                    let seen = block.bounds.intersect(&block.content_mask.bounds);
+                    assert!(seen.top() >= area.top() && seen.bottom() <= area.bottom(), "{seen:?} is not in {area:?}");
+                }
+            })
+            .unwrap();
+    }
+}
